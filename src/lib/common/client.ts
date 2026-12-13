@@ -55,6 +55,17 @@ export async function polyDocRequest(
   return { status: res.status, headers: res.headers ?? {}, body: res.body };
 }
 
+/** The gateway's 400 `details: [{ path, message }]` as `path: message; ...`, or undefined. */
+function formatValidationDetails(details: unknown): string | undefined {
+  if (!Array.isArray(details)) return undefined;
+  const parts: string[] = [];
+  for (const d of details as JsonObject[]) {
+    if (!d || typeof d !== 'object' || Array.isArray(d) || typeof d.message !== 'string') continue;
+    parts.push(typeof d.path === 'string' && d.path ? `${d.path}: ${d.message}` : d.message);
+  }
+  return parts.length > 0 ? parts.join('; ') : undefined;
+}
+
 /**
  * Best-effort extraction of PolyDoc's `{ error, message }` from a thrown HTTP
  * error, including the binary path where the error body arrives as bytes.
@@ -77,14 +88,11 @@ export function extractApiErrorMessage(error: unknown): string | undefined {
   }
   if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
     const p = payload as JsonObject;
-    const message = p['message'];
-    if (typeof message === 'string') {
-      return message;
-    }
-    const errorField = p['error'];
-    if (typeof errorField === 'string') {
-      return errorField;
-    }
+    const message =
+      typeof p['message'] === 'string' ? p['message'] : typeof p['error'] === 'string' ? p['error'] : undefined;
+    const details = formatValidationDetails(p['details']);
+    if (!details) return message;
+    return message ? `${message} (${details})` : details;
   }
   return undefined;
 }
