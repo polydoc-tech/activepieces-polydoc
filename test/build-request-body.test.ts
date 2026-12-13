@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildRequestBody, mergeDeep } from '../src/lib/common/build-request-body';
+import { extractApiErrorMessage } from '../src/lib/common/client';
 import type { PolyDocParams } from '../src/lib/common/types';
 
 function base(overrides: Partial<PolyDocParams>): PolyDocParams {
@@ -172,5 +173,34 @@ describe('mergeDeep', () => {
     expect(Object.getPrototypeOf(merged)).toBe(Object.prototype);
     expect(merged.polluted).toBeUndefined();
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+});
+
+describe('extractApiErrorMessage', () => {
+  const envelope = {
+    success: false,
+    message: 'Request validation failed. Please check the request body against the API documentation.',
+    error: 'Bad Request',
+    details: [{ path: 'eInvoice.invoice.issueDate', message: "must have required property 'issueDate'" }],
+  };
+
+  it('appends the validation details to the message', () => {
+    expect(extractApiErrorMessage({ response: { body: envelope } })).toBe(
+      "Request validation failed. Please check the request body against the API documentation. (eInvoice.invoice.issueDate: must have required property 'issueDate')",
+    );
+  });
+
+  it('joins several details with a semicolon', () => {
+    const body = { ...envelope, details: [{ path: 'a', message: 'bad' }, { path: 'b', message: 'worse' }] };
+    expect(extractApiErrorMessage({ response: { body: body } })).toBe('Request validation failed. Please check the request body against the API documentation. (a: bad; b: worse)');
+  });
+
+  it('reads the details from a body that arrives as bytes', () => {
+    expect(extractApiErrorMessage({ response: { body: Buffer.from(JSON.stringify(envelope)) } })).toContain('(eInvoice.invoice.issueDate: ');
+  });
+
+  it('keeps the plain message when there are no details', () => {
+    expect(extractApiErrorMessage({ response: { body: { message: 'Too many requests.', details: [] } } })).toBe('Too many requests.');
+    expect(extractApiErrorMessage({ response: { body: { error: 'Bad Request' } } })).toBe('Bad Request');
   });
 });
