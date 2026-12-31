@@ -8,7 +8,7 @@ import { polydocAuth } from './lib/common/auth';
 export const polydoc = createPiece({
   displayName: 'PolyDoc',
   description:
-    'Convert HTML or a URL to PDF, capture screenshots, and generate EU e-invoices (Factur-X / ZUGFeRD).',
+    'Convert HTML or a URL to PDF, including tagged PDFs, and capture screenshots.',
   auth: polydocAuth,
   minimumSupportedRelease: '0.82.0',
   logoUrl: 'https://polydoc.tech/logo.png',
