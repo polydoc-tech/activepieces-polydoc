@@ -1,6 +1,6 @@
 # activepieces-polydoc
 
-An [Activepieces](https://www.activepieces.com) community piece for [PolyDoc](https://polydoc.tech), a REST API that converts HTML or URLs to **PDF**, captures **screenshots**, and generates EU-compliant **e-invoices** (Factur-X / ZUGFeRD hybrid PDF/A-3).
+An [Activepieces](https://www.activepieces.com) community piece for [PolyDoc](https://polydoc.tech), a REST API that converts HTML or URLs to **PDF**, captures **screenshots**, and generates **e-invoices** (Factur-X / ZUGFeRD hybrid PDF/A-3).
 
 One piece, three actions:
 
